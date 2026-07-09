@@ -38,8 +38,11 @@ export function Taskbar() {
   )
   const taskbarApps = [...pinned, ...extra]
 
-  const [now, setNow] = React.useState(new Date())
+  // Render a stable placeholder until mounted to avoid SSR hydration mismatch
+  // (server and client clocks differ).
+  const [now, setNow] = React.useState<Date | null>(null)
   React.useEffect(() => {
+    setNow(new Date())
     const t = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(t)
   }, [])
@@ -151,16 +154,20 @@ export function Taskbar() {
           {/* Clock */}
           <div className="flex flex-col items-end px-1.5 text-[11px] leading-tight text-foreground/80">
             <span className="tabular-nums">
-              {now.toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              {now
+                ? now.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "--:--"}
             </span>
             <span className="tabular-nums text-[10px] text-muted-foreground">
-              {now.toLocaleDateString([], {
-                month: "short",
-                day: "numeric",
-              })}
+              {now
+                ? now.toLocaleDateString([], {
+                    month: "short",
+                    day: "numeric",
+                  })
+                : ""}
             </span>
           </div>
 

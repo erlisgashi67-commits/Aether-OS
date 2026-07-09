@@ -90,8 +90,11 @@ export function Desktop() {
 }
 
 function DesktopWidget() {
-  const [now, setNow] = React.useState(new Date())
+  // Render a stable placeholder until mounted to avoid SSR hydration mismatch
+  // (server and client clocks differ).
+  const [now, setNow] = React.useState<Date | null>(null)
   React.useEffect(() => {
+    setNow(new Date())
     const t = setInterval(() => setNow(new Date()), 1000 * 30)
     return () => clearInterval(t)
   }, [])
@@ -99,7 +102,7 @@ function DesktopWidget() {
   const openApp = useOS((s) => s.openApp)
   const aiApp = APPS.find((a) => a.id === "ai-assistant")!
 
-  const hour = now.getHours()
+  const hour = now ? now.getHours() : 0
   const greeting =
     hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
 
@@ -113,10 +116,10 @@ function DesktopWidget() {
       }}
     >
       <div className="text-5xl font-semibold tracking-tight tabular-nums">
-        {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+        {now ? now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "--:--"}
       </div>
       <div className="mt-1 text-sm opacity-80">
-        {greeting}.{" "}
+        {now ? greeting : "Welcome"}.{" "}
         <button
           className="pointer-events-auto underline-offset-2 hover:underline"
           onClick={() => openApp(aiApp)}

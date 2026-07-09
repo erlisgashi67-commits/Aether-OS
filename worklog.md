@@ -214,3 +214,17 @@ Stage Summary:
 - Aether OS is fully functional and browser-verified. All 8 apps work, the AI layer (chat / code-gen / explain) is live via z-ai-web-dev-sdk, the window manager supports drag/resize/minimize/maximize, and the desktop shell (boot, taskbar, start menu, notifications, themes) is complete.
 - Lint clean; dev server healthy; no runtime errors.
 - The project is ready for preview.
+
+---
+Task ID: 9
+Agent: Main (orchestrator)
+Task: Fix hydration mismatch + unclickable desktop icons reported by user
+
+Work Log:
+- Root cause of "clicking app does nothing": a hydration mismatch error. The DesktopWidget and Taskbar clocks initialized `useState(new Date())`, which produces different times on the server vs. client (SSR runs in UTC, client in local TZ). React threw a hydration error, regenerated the tree, and left event handlers in a broken state.
+- Fix: both clock components now initialize `useState<Date | null>(null)` and set the real date inside `useEffect` (client-only). They render a stable "--:--" placeholder on the server/first paint, so server and client markup match. Once mounted, the real time appears. (Desktop.tsx, Taskbar.tsx)
+- Second issue found during verification: desktop icons were unclickable because the WindowManager's inner container (`pointer-events-auto absolute inset-0`) covered the full screen and intercepted clicks meant for the desktop icons underneath. Fix: removed the full-screen pointer-events-auto wrapper; the WindowManager container is now `pointer-events-none` and each OSWindow root has `pointer-events-auto` so only actual windows capture events, letting clicks pass through to the desktop in empty areas. (WindowManager.tsx, Window.tsx)
+- Verified end-to-end with Agent Browser after fixes: no hydration errors, no page errors, taskbar app clicks open windows, Start button opens the menu, desktop icon double-clicks open apps.
+
+Stage Summary:
+- Both user-reported issues resolved. The desktop is now fully interactive with no hydration warnings.

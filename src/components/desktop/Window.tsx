@@ -193,7 +193,7 @@ export function OSWindow({ win }: { win: WindowState }) {
       exit={{ opacity: 0, scale: 0.95, y: 8 }}
       transition={{ type: "spring", stiffness: 380, damping: 30 }}
       className={cn(
-        "absolute flex flex-col overflow-hidden rounded-xl border bg-card/95 text-card-foreground shadow-2xl",
+        "pointer-events-auto absolute flex flex-col overflow-hidden rounded-xl border bg-card/95 text-card-foreground shadow-2xl",
         active
           ? "border-white/15 shadow-black/40 ring-1 ring-white/10"
           : "border-white/10 shadow-black/30",
